@@ -6,7 +6,9 @@ namespace Netgen\Bundle\OpenApiIbexaBundle\Controller;
 
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 use Ibexa\Contracts\HttpCache\ResponseTagger\ResponseTagger;
+use Ibexa\HttpCache\Handler\TagHandler;
 use Netgen\IbexaSiteApi\API\Values\Content;
+use Netgen\IbexaSiteApi\Core\Site\Plugins\FieldType\RelationResolver\Registry as RelationResolverRegistry;
 use Netgen\OpenApiIbexa\Page\ContentList;
 use Netgen\OpenApiIbexa\Page\Output\OutputVisitor;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -25,6 +27,8 @@ final class ContentRelations extends Controller
         private ConfigResolverInterface $configResolver,
         private ResponseTagger $responseTagger,
         private OutputVisitor $outputVisitor,
+        private RelationResolverRegistry $relationResolverRegistry,
+        private TagHandler $tagHandler,
         private int $defaultLimit,
     ) {}
 
@@ -59,6 +63,11 @@ final class ContentRelations extends Controller
         }
 
         $this->responseTagger->tag($content->contentInfo->innerContentInfo);
+
+        // Hidden and otherwise omitted relations are not visited, so tag all of them from the field value.
+        $field = $content->getField($fieldIdentifier);
+        $relationResolver = $this->relationResolverRegistry->get($field->fieldTypeIdentifier);
+        $this->tagHandler->addContentTags($relationResolver->getRelationIds($field));
 
         return $response;
     }
