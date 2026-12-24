@@ -84,6 +84,7 @@ services:
         arguments:
             - '@ibexa.config.resolver'
             - '@netgen.openapi_ibexa.page.output.visitor.output_visitor'
+            - '@Ibexa\HttpCache\Handler\TagHandler'
             - '%netgen.openapi_ibexa.default_limit%'
         public: true
         tags:

@@ -1,0 +1,9 @@
+services:
+    netgen.openapi_ibexa.event_subscriber.reverse_relations_cache:
+        class: Netgen\Bundle\OpenApiIbexaBundle\EventSubscriber\ReverseRelationsCacheSubscriber
+        arguments:
+            - '@ibexa.http_cache.purge_client'
+            - '@Ibexa\Core\Persistence\Cache\ContentHandler'
+            - '@Ibexa\Core\Persistence\Cache\LocationHandler'
+        tags:
+            - { name: kernel.event_subscriber }

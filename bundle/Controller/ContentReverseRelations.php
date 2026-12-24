@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Netgen\Bundle\OpenApiIbexaBundle\Controller;
 
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
+use Ibexa\HttpCache\Handler\TagHandler;
+use Netgen\Bundle\OpenApiIbexaBundle\EventSubscriber\ReverseRelationsCacheSubscriber;
 use Netgen\IbexaSiteApi\API\Values\Content;
 use Netgen\OpenApiIbexa\Page\ContentList;
 use Netgen\OpenApiIbexa\Page\Output\OutputVisitor;
@@ -23,6 +25,7 @@ final class ContentReverseRelations extends Controller
     public function __construct(
         private ConfigResolverInterface $configResolver,
         private OutputVisitor $outputVisitor,
+        private TagHandler $tagHandler,
         private int $defaultLimit,
     ) {}
 
@@ -51,6 +54,12 @@ final class ContentReverseRelations extends Controller
         );
 
         $this->configureCache($this->configResolver, $response);
+
+        $contentId = $content->contentInfo->id;
+
+        $this->tagHandler->addContentTags([$contentId]);
+        // Purged when Content with a relation to this one becomes available, as the response is not tagged with it yet.
+        $this->tagHandler->addTags([ReverseRelationsCacheSubscriber::TAG_PREFIX . $contentId]);
 
         return $response;
     }
